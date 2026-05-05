@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<!-- saved from url=(0049)file:///C:/Users/filin/Desktop/deepseek_html.html -->
+<html lang="ru"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учет филамента для 3D печати</title>
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --input-bg: #ffffff;
+            --shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --input-bg: #334155;
+            --shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            transition: 0.3s;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        h1 { font-size: 2rem; }
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text);
+            box-shadow: var(--shadow);
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.5px; }
+        input, select, textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text);
+            transition: 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: black; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th { text-align: left; padding: 12px; font-size: 0.7rem; color: var(--text-secondary); border-bottom: 1px solid var(--border); text-transform: uppercase; }
+        td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .badge-brand { background: #eef2ff; color: #4338ca; }
+        .badge-material { background: #f3e8ff; color: #7c3aed; }
+        .badge-type { background: #ecfdf5; color: #065f46; }
+        .color-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 8px; vertical-align: middle; border: 1px solid var(--border); }
+        .progress-bar { height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; margin-top: 4px; }
+        .progress-fill { height: 100%; background: var(--success); transition: 0.3s; }
+        .progress-fill.low { background: var(--danger); }
+        .history-item { background: var(--card-bg); border-left: 4px solid var(--accent); padding: 12px; margin-bottom: 8px; border-radius: 8px; }
+        .history-item.expense { border-left-color: var(--danger); }
+        .history-item.add { border-left-color: var(--success); }
+        .history-time { font-size: 0.75rem; color: var(--text-secondary); }
+        .history-comment { background: var(--bg); padding: 8px; margin-top: 8px; border-radius: 6px; font-style: italic; }
+        .quick-comments { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .quick-comment { font-size: 0.75rem; padding: 4px 10px; background: var(--bg); border-radius: 20px; cursor: pointer; }
+        .quick-comment:hover { background: var(--accent); color: white; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--card-bg); padding: 20px; border-radius: 12px; text-align: center; box-shadow: var(--shadow); }
+        .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+        .stat-label { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+    </style>
+</head>
+<body data-theme="dark">
+<div class="container">
+    <div class="header">
+        <h1>🧵 Учет филамента</h1>
+        <button class="theme-btn" onclick="toggleTheme()" id="themeToggle">☀️ Светлая тема</button>
+    </div>
+
+    <!-- Статистика -->
+    <div class="stats">
+        <div class="stat-card"><div class="stat-value" id="totalSpools">26</div><div class="stat-label">Катушек</div></div>
+        <div class="stat-card"><div class="stat-value" id="totalMaterials">11</div><div class="stat-label">Материалов</div></div>
+        <div class="stat-card"><div class="stat-value" id="totalWeight">18.68 кг</div><div class="stat-label">Общий вес</div></div>
+        <div class="stat-card"><div class="stat-value" id="totalValue">23713 ₽</div><div class="stat-label">Стоимость</div></div>
+    </div>
+
+    <!-- Форма добавления -->
+    <div class="card">
+        <h2 style="margin-bottom:16px;">➕ Добавить филамент</h2>
+        <div class="grid">
+            <div class="form-group"><label>🔖 Бренд</label><input type="text" id="brand" placeholder="Creality, eSUN..."></div>
+            <div class="form-group"><label>🧬 Материал</label><select id="material"><optgroup label="PLA"><option value="PLA">PLA</option><option value="PLA+">PLA+</option><option value="CR-PLA">CR-PLA</option><option value="ePLA-ST">ePLA-ST</option><option value="Silk PLA">Silk PLA</option><option value="Matte PLA">Matte PLA</option><option value="Wood PLA">Wood PLA</option><option value="Marble PLA">Marble PLA</option></optgroup><optgroup label="PETG"><option value="PETG">PETG</option><option value="CR-PETG">CR-PETG</option><option value="PETG+">PETG+</option></optgroup><optgroup label="ABS/ASA"><option value="ABS">ABS</option><option value="ASA">ASA</option></optgroup><optgroup label="TPU"><option value="TPU">TPU</option><option value="TPE">TPE</option></optgroup><optgroup label="Инженерные"><option value="PA">PA (Nylon)</option><option value="PC">PC</option><option value="POM">POM</option></optgroup><optgroup label="Специальные"><option value="PVA">PVA</option><option value="HIPS">HIPS</option></optgroup></select></div>
+            <div class="form-group"><label>🎨 Цвет</label><input type="text" id="color" value="Серый"></div>
+            <div class="form-group"><label>🎨 HEX</label><input type="color" id="colorHex" value="#808080"></div>
+            <div class="form-group"><label>📏 Диаметр</label><select id="diameter"><option value="1.75">1.75 мм</option><option value="2.85">2.85 мм</option></select></div>
+            <div class="form-group"><label>⚖️ Вес (г)</label><input type="number" id="weight" value="1000" min="1"></div>
+            <div class="form-group"><label>💰 Цена за катушку (₽)</label><input type="number" id="price" value="1500" min="0" step="0.01"></div>
+            <div class="form-group"><label>💎 Цена за грамм (₽)</label><input type="number" id="pricePerGram" value="1.50" min="0" step="0.01"></div>
+        </div>
+        <button class="btn-success" style="width:100%;margin-top:16px;" onclick="addFilament()">📥 Добавить на склад</button>
+    </div>
+
+    <!-- Склад -->
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2>📋 Склад</h2>
+            <select id="materialFilter" onchange="renderStock()"><option value="all">Все</option><option value="PLA">PLA</option><option value="PETG">PETG</option><option value="ABS">ABS</option><option value="TPU">TPU</option><option value="Engineering">Инженерные</option><option value="Special">Специальные</option></select>
+        </div>
+        <div id="stockTable"><table><thead><tr><th>Цвет</th><th>Бренд</th><th>Материал</th><th>Ø</th><th>Остаток</th><th>Заполнение</th><th>Цена/шт</th><th>Цена/г</th><th>Стоимость</th><th></th></tr></thead><tbody><tr><td><span class="color-dot" style="background:#fb00ff"></span>Розовый</td><td><span class="badge badge-brand">Bestfilament</span></td><td><span class="badge badge-material">PLA</span></td><td>1.75 мм</td><td><strong>981 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1981.62 ₽</td><td>2.02 ₽/г</td><td><strong>1981.62 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985622200)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#000000"></span>Матовый чёрный</td><td><span class="badge badge-brand">Creality</span></td><td><span class="badge badge-material">CR-PLA</span></td><td>1.75 мм</td><td><strong>514 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>637.36 ₽</td><td>1.24 ₽/г</td><td><strong>637.36 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985651140)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#bfbfbf"></span>Серебристый</td><td><span class="badge badge-brand">Creality</span></td><td><span class="badge badge-material">CR-PLA</span></td><td>1.75 мм</td><td><strong>774 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1029.42 ₽</td><td>1.33 ₽/г</td><td><strong>1029.42 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985682469)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#808080"></span>Серый</td><td><span class="badge badge-brand">Elegoo</span></td><td><span class="badge badge-material">Matte PLA</span></td><td>1.75 мм</td><td><strong>110 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>121.00 ₽</td><td>1.10 ₽/г</td><td><strong>121.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985702544)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#6500b8"></span>Фиолетовый</td><td><span class="badge badge-brand">Elegoo</span></td><td><span class="badge badge-material">Silk PLA</span></td><td>1.75 мм</td><td><strong>366 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>369.66 ₽</td><td>1.01 ₽/г</td><td><strong>369.66 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985740117)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#000000"></span>Чёрно-белая зебра</td><td><span class="badge badge-brand">Eryone</span></td><td><span class="badge badge-material">Matte PLA</span></td><td>1.75 мм</td><td><strong>953 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1134.07 ₽</td><td>1.19 ₽/г</td><td><strong>1134.07 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985779472)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#35c700"></span>Зелёный</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">PLA</span></td><td>1.75 мм</td><td><strong>850 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1011.50 ₽</td><td>1.19 ₽/г</td><td><strong>1011.50 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985808705)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#cc5c00"></span>Оранжевый</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">PLA</span></td><td>1.75 мм</td><td><strong>915 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1088.85 ₽</td><td>1.19 ₽/г</td><td><strong>1088.85 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985839233)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#dcca98"></span>Светлый хаки</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">Matte PLA</span></td><td>1.75 мм</td><td><strong>426 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>553.80 ₽</td><td>1.30 ₽/г</td><td><strong>553.80 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985867364)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#ff0000"></span>Красный</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">PLA+</span></td><td>1.75 мм</td><td><strong>365 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>438.00 ₽</td><td>1.20 ₽/г</td><td><strong>438.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985885701)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#000cb8"></span>Синий</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">PLA+</span></td><td>1.75 мм</td><td><strong>946 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1135.20 ₽</td><td>1.20 ₽/г</td><td><strong>1135.20 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985911880)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#ffffff"></span>Белый</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">PLA</span></td><td>1.75 мм</td><td><strong>1000 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1600.00 ₽</td><td>1.60 ₽/г</td><td><strong>1600.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985931422)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#e2a808"></span>Золотистый</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">Silk PLA</span></td><td>1.75 мм</td><td><strong>370 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>643.80 ₽</td><td>1.74 ₽/г</td><td><strong>643.80 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985956530)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#000000"></span>Чёрный</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">ePLA-ST</span></td><td>1.75 мм</td><td><strong>156 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>187.20 ₽</td><td>1.20 ₽/г</td><td><strong>187.20 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985975498)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#000000"></span>Чёрный</td><td><span class="badge badge-brand">Fulcrum</span></td><td><span class="badge badge-material">PLA</span></td><td>1.75 мм</td><td><strong>1000 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1560.00 ₽</td><td>1.56 ₽/г</td><td><strong>1560.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777985996532)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#bdbdbd"></span>Серый мрамор</td><td><span class="badge badge-brand">Geetech</span></td><td><span class="badge badge-material">Marble PLA</span></td><td>1.75 мм</td><td><strong>588 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>588.00 ₽</td><td>1.00 ₽/г</td><td><strong>588.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986017007)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#000000"></span>Чёрный</td><td><span class="badge badge-brand">Geekfilaments</span></td><td><span class="badge badge-material">PLA</span></td><td>1.75 мм</td><td><strong>1000 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1200.00 ₽</td><td>1.20 ₽/г</td><td><strong>1200.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986039352)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#d0bf90"></span>Светлое дерево</td><td><span class="badge badge-brand">Generic</span></td><td><span class="badge badge-material">Wood PLA</span></td><td>1.75 мм</td><td><strong>500 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>800.00 ₽</td><td>1.60 ₽/г</td><td><strong>800.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986069728)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#4f4f4f"></span>Чёрно-серебристый</td><td><span class="badge badge-brand">Prynzu</span></td><td><span class="badge badge-material">Silk PLA</span></td><td>1.75 мм</td><td><strong>903 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>903.00 ₽</td><td>1.00 ₽/г</td><td><strong>903.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986092983)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#ffffff"></span>Белый</td><td><span class="badge badge-brand">Sunlu</span></td><td><span class="badge badge-material">PLA</span></td><td>1.75 мм</td><td><strong>726 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>871.20 ₽</td><td>1.20 ₽/г</td><td><strong>871.20 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986122347)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#808080"></span>Серый</td><td><span class="badge badge-brand">Creality</span></td><td><span class="badge badge-material">ABS</span></td><td>1.75 мм</td><td><strong>1000 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1240.00 ₽</td><td>1.24 ₽/г</td><td><strong>1240.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986136511)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#5b3d29"></span>Коричневый</td><td><span class="badge badge-brand">Generic</span></td><td><span class="badge badge-material">ABS</span></td><td>1.75 мм</td><td><strong>1000 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1000.00 ₽</td><td>1.00 ₽/г</td><td><strong>1000.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986156052)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#000000"></span>Чёрный</td><td><span class="badge badge-brand">Creality</span></td><td><span class="badge badge-material">CR-PETG</span></td><td>1.75 мм</td><td><strong>865 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1038.00 ₽</td><td>1.20 ₽/г</td><td><strong>1038.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986176918)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#808080"></span>Серый</td><td><span class="badge badge-brand">eSUN</span></td><td><span class="badge badge-material">PETG</span></td><td>1.75 мм</td><td><strong>995 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>1194.00 ₽</td><td>1.20 ₽/г</td><td><strong>1194.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986211357)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#000000"></span>Чёрный</td><td><span class="badge badge-brand">Generic</span></td><td><span class="badge badge-material">PETG</span></td><td>1.75 мм</td><td><strong>500 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>550.00 ₽</td><td>1.10 ₽/г</td><td><strong>550.00 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986228904)">🗑</button></td></tr><tr><td><span class="color-dot" style="background:#ffffff"></span>Белый</td><td><span class="badge badge-brand">Elegoo</span></td><td><span class="badge badge-material">Matte PLA</span></td><td>1.75 мм</td><td><strong>872 г</strong></td><td><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div><span style="font-size:0.7rem;">100%</span></td><td>837.12 ₽</td><td>0.96 ₽/г</td><td><strong>837.12 ₽</strong></td><td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(1777986268334)">🗑</button></td></tr></tbody></table><div style="text-align:right;margin-top:16px;"><button class="btn-outline" onclick="clearAll()">🗑 Очистить всё</button></div></div>
+    </div>
+
+    <!-- Списание -->
+    <div class="card">
+        <h2 style="margin-bottom:16px;">➖ Списать расход</h2>
+        <div class="grid">
+            <div class="form-group"><label>Катушка</label><select id="expenseSelect" onchange="updateExpenseInfo()"><option value="1777985622200">Bestfilament - PLA Розовый (981г, 2.02₽/г)</option><option value="1777985651140">Creality - CR-PLA Матовый чёрный (514г, 1.24₽/г)</option><option value="1777985682469">Creality - CR-PLA Серебристый (774г, 1.33₽/г)</option><option value="1777985702544">Elegoo - Matte PLA Серый (110г, 1.10₽/г)</option><option value="1777985740117">Elegoo - Silk PLA Фиолетовый (366г, 1.01₽/г)</option><option value="1777985779472">Eryone - Matte PLA Чёрно-белая зебра (953г, 1.19₽/г)</option><option value="1777985808705">eSUN - PLA Зелёный (850г, 1.19₽/г)</option><option value="1777985839233">eSUN - PLA Оранжевый (915г, 1.19₽/г)</option><option value="1777985867364">eSUN - Matte PLA Светлый хаки (426г, 1.30₽/г)</option><option value="1777985885701">eSUN - PLA+ Красный (365г, 1.20₽/г)</option><option value="1777985911880">eSUN - PLA+ Синий (946г, 1.20₽/г)</option><option value="1777985931422">eSUN - PLA Белый (1000г, 1.60₽/г)</option><option value="1777985956530">eSUN - Silk PLA Золотистый (370г, 1.74₽/г)</option><option value="1777985975498">eSUN - ePLA-ST Чёрный (156г, 1.20₽/г)</option><option value="1777985996532">Fulcrum - PLA Чёрный (1000г, 1.56₽/г)</option><option value="1777986017007">Geetech - Marble PLA Серый мрамор (588г, 1.00₽/г)</option><option value="1777986039352">Geekfilaments - PLA Чёрный (1000г, 1.20₽/г)</option><option value="1777986069728">Generic - Wood PLA Светлое дерево (500г, 1.60₽/г)</option><option value="1777986092983">Prynzu - Silk PLA Чёрно-серебристый (903г, 1.00₽/г)</option><option value="1777986122347">Sunlu - PLA Белый (726г, 1.20₽/г)</option><option value="1777986136511">Creality - ABS Серый (1000г, 1.24₽/г)</option><option value="1777986156052">Generic - ABS Коричневый (1000г, 1.00₽/г)</option><option value="1777986176918">Creality - CR-PETG Чёрный (865г, 1.20₽/г)</option><option value="1777986211357">eSUN - PETG Серый (995г, 1.20₽/г)</option><option value="1777986228904">Generic - PETG Чёрный (500г, 1.10₽/г)</option><option value="1777986268334">Elegoo - Matte PLA Белый (872г, 0.96₽/г)</option></select></div>
+            <div class="form-group"><label>Вес (г)</label><input type="number" id="expenseWeight" value="50" min="0.1" step="0.1" oninput="updateExpenseInfo()"></div>
+            <div class="form-group"><label>Стоимость</label><input type="text" id="expenseCost" value="0 ₽" readonly=""></div>
+        </div>
+        <div class="form-group" style="margin-top:16px;">
+            <label>💬 Комментарий</label>
+            <textarea id="expenseComment" placeholder="На что потрачено..."></textarea>
+            <div class="quick-comments">
+                <span class="quick-comment" onclick="setComment(&#39;Печать прототипа&#39;)">Печать прототипа</span>
+                <span class="quick-comment" onclick="setComment(&#39;Готовая модель&#39;)">Готовая модель</span>
+                <span class="quick-comment" onclick="setComment(&#39;Тестовая печать&#39;)">Тестовая печать</span>
+                <span class="quick-comment" onclick="setComment(&#39;Брак печати&#39;)">Брак печати</span>
+                <span class="quick-comment" onclick="setComment(&#39;Калибровка&#39;)">Калибровка</span>
+            </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:16px;">
+            <button class="btn-danger" style="flex:1;" onclick="expenseFilament()">➖ Списать</button>
+            <button class="btn-warning" style="flex:1;" onclick="quickExpense()">⚡ Быстрое списание</button>
+        </div>
+    </div>
+
+    <!-- История -->
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2>📜 Журнал</h2>
+            <div style="display:flex;gap:8px;">
+                <button class="btn-outline" style="padding:6px 12px;font-size:12px;" onclick="filterHistory(&#39;all&#39;)">Все</button>
+                <button class="btn-danger" style="padding:6px 12px;font-size:12px;" onclick="filterHistory(&#39;expense&#39;)">Расходы</button>
+                <button class="btn-success" style="padding:6px 12px;font-size:12px;" onclick="filterHistory(&#39;add&#39;)">Поступления</button>
+            </div>
+        </div>
+        <div id="history" style="max-height:400px;overflow-y:auto;"><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:04:28</div><div style="font-weight:600;">📦 Новая: Elegoo Matte PLA Белый 872г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:03:48</div><div style="font-weight:600;">📦 Новая: Generic PETG Чёрный 500г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:03:31</div><div style="font-weight:600;">📦 Новая: eSUN PETG Серый 995г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:02:56</div><div style="font-weight:600;">📦 Новая: Creality CR-PETG Чёрный 865г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:02:36</div><div style="font-weight:600;">📦 Новая: Generic ABS Коричневый 1000г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:02:16</div><div style="font-weight:600;">📦 Новая: Creality ABS Серый 1000г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:02:02</div><div style="font-weight:600;">📦 Новая: Sunlu PLA Белый 726г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:01:32</div><div style="font-weight:600;">📦 Новая: Prynzu Silk PLA Чёрно-серебристый 903г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:01:09</div><div style="font-weight:600;">📦 Новая: Generic Wood PLA Светлое дерево 500г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:00:39</div><div style="font-weight:600;">📦 Новая: Geekfilaments PLA Чёрный 1000г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 16:00:17</div><div style="font-weight:600;">📦 Новая: Geetech Marble PLA Серый мрамор 588г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:59:56</div><div style="font-weight:600;">📦 Новая: Fulcrum PLA Чёрный 1000г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:59:35</div><div style="font-weight:600;">📦 Новая: eSUN ePLA-ST Чёрный 156г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:59:16</div><div style="font-weight:600;">📦 Новая: eSUN Silk PLA Золотистый 370г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:58:51</div><div style="font-weight:600;">📦 Новая: eSUN PLA Белый 1000г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:58:31</div><div style="font-weight:600;">📦 Новая: eSUN PLA+ Синий 946г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:58:05</div><div style="font-weight:600;">📦 Новая: eSUN PLA+ Красный 365г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:57:47</div><div style="font-weight:600;">📦 Новая: eSUN Matte PLA Светлый хаки 426г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:57:19</div><div style="font-weight:600;">📦 Новая: eSUN PLA Оранжевый 915г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:56:48</div><div style="font-weight:600;">📦 Новая: eSUN PLA Зелёный 850г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:56:19</div><div style="font-weight:600;">📦 Новая: Eryone Matte PLA Чёрно-белая зебра 953г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:55:40</div><div style="font-weight:600;">📦 Новая: Elegoo Silk PLA Фиолетовый 366г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:55:02</div><div style="font-weight:600;">📦 Новая: Elegoo Matte PLA Серый 110г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:54:42</div><div style="font-weight:600;">📦 Новая: Creality CR-PLA Серебристый 774г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:54:11</div><div style="font-weight:600;">📦 Новая: Creality CR-PLA Матовый чёрный 514г</div></div><div class="history-item add"><div class="history-time">🕐 05.05.2026, 15:53:42</div><div style="font-weight:600;">📦 Новая: Bestfilament PLA Розовый 981г</div></div><div class="history-item"><div class="history-time">🕐 05.05.2026, 15:53:00</div><div style="font-weight:600;">🧹 Склад очищен</div></div></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- ДАННЫЕ ----------
+        let stock = [];
+        let history = [];
+        let historyFilter = 'all';
+
+        // Тема
+        window.toggleTheme = function() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeToggle').innerHTML = isDark ? '🌙 Тёмная тема' : '☀️ Светлая тема';
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+        };
+
+        function loadTheme() {
+            const saved = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', saved);
+            document.getElementById('themeToggle').innerHTML = saved === 'dark' ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+        }
+
+        // Загрузка
+        function loadData() {
+            const s = localStorage.getItem('filament_stock_final');
+            const h = localStorage.getItem('filament_history_final');
+            if (s) { try { stock = JSON.parse(s); } catch(e) { stock = []; } }
+            else {
+                stock = [
+                    { id:1, brand:'Creality', material:'CR-PLA', color:'Белый', colorHex:'#ffffff', weight:850, price:1200, pricePerGram:1.20, initialWeight:1000, diameter:'1.75' },
+                    { id:2, brand:'eSUN', material:'Silk PLA', color:'Золотой', colorHex:'#ffd700', weight:500, price:1600, pricePerGram:1.60, initialWeight:1000, diameter:'1.75' },
+                    { id:3, brand:'Bambu Lab', material:'PETG', color:'Чёрный', colorHex:'#000000', weight:420, price:1800, pricePerGram:1.80, initialWeight:1000, diameter:'1.75' }
+                ];
+            }
+            if (h) { try { history = JSON.parse(h); } catch(e) { history = []; } }
+            renderAll();
+        }
+
+        function saveData() {
+            localStorage.setItem('filament_stock_final', JSON.stringify(stock));
+            localStorage.setItem('filament_history_final', JSON.stringify(history));
+        }
+
+        function addHistory(type, msg, comment) {
+            history.unshift({ time: new Date().toLocaleString('ru-RU'), type: type, message: msg, comment: comment || '' });
+            if (history.length > 100) history.pop();
+        }
+
+        // Статистика
+        function updateStats() {
+            document.getElementById('totalSpools').textContent = stock.length;
+            document.getElementById('totalMaterials').textContent = new Set(stock.map(i => i.material)).size;
+            const tw = stock.reduce((s,i) => s + i.weight, 0);
+            document.getElementById('totalWeight').textContent = (tw/1000).toFixed(2) + ' кг';
+            const tv = stock.reduce((s,i) => s + ((i.pricePerGram || i.price/i.initialWeight) * i.weight), 0);
+            document.getElementById('totalValue').textContent = Math.round(tv) + ' ₽';
+        }
+
+        // Поиск дубликата
+        function findDup(brand, material, color, diameter) {
+            return stock.findIndex(i => i.brand.toLowerCase() === brand.toLowerCase() && i.material.toLowerCase() === material.toLowerCase() && i.color.toLowerCase() === color.toLowerCase() && i.diameter === diameter);
+        }
+
+        // Добавление
+        window.addFilament = function() {
+            const brand = document.getElementById('brand').value.trim() || 'Без бренда';
+            const material = document.getElementById('material').value;
+            const color = document.getElementById('color').value.trim();
+            const colorHex = document.getElementById('colorHex').value;
+            const diameter = document.getElementById('diameter').value;
+            const weight = parseFloat(document.getElementById('weight').value);
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const pricePerGram = parseFloat(document.getElementById('pricePerGram').value) || 0;
+
+            if (!color) return alert('Введите цвет!');
+            if (!weight || weight <= 0) return alert('Вес > 0!');
+
+            const idx = findDup(brand, material, color, diameter);
+            if (idx >= 0) {
+                const item = stock[idx];
+                const oldW = item.weight, oldPPG = item.pricePerGram || item.price/item.initialWeight;
+                item.weight += weight;
+                item.initialWeight += weight;
+                const avgPPG = ((oldW * oldPPG) + (weight * (pricePerGram || price/weight))) / (oldW + weight);
+                item.pricePerGram = avgPPG;
+                item.price = avgPPG * item.initialWeight;
+                addHistory('add', `➕ Пополнение: ${brand} ${material} ${color} +${weight}г`);
+            } else {
+                stock.push({
+                    id: Date.now(), brand, material, color, colorHex, diameter, weight,
+                    price: price || pricePerGram * weight,
+                    pricePerGram: pricePerGram || price / weight,
+                    initialWeight: weight
+                });
+                addHistory('add', `📦 Новая: ${brand} ${material} ${color} ${weight}г`);
+            }
+
+            document.getElementById('brand').value = '';
+            document.getElementById('color').value = 'Серый';
+            document.getElementById('colorHex').value = '#808080';
+            document.getElementById('weight').value = 1000;
+            document.getElementById('price').value = 1500;
+            document.getElementById('pricePerGram').value = 1.50;
+
+            saveData();
+            renderAll();
+        };
+
+        // Расход
+        window.updateExpenseInfo = function() {
+            const sel = document.getElementById('expenseSelect');
+            const w = parseFloat(document.getElementById('expenseWeight').value) || 0;
+            if (!sel.value) { document.getElementById('expenseCost').value = '0 ₽'; return; }
+            const item = stock.find(i => i.id === parseInt(sel.value));
+            if (item) {
+                const ppg = item.pricePerGram || item.price/item.initialWeight;
+                document.getElementById('expenseCost').value = (Math.min(w, item.weight) * ppg).toFixed(2) + ' ₽';
+            }
+        };
+
+        window.setComment = function(c) { document.getElementById('expenseComment').value = c; };
+
+        window.expenseFilament = function() {
+            const sel = document.getElementById('expenseSelect');
+            const w = parseFloat(document.getElementById('expenseWeight').value);
+            const comment = document.getElementById('expenseComment').value.trim();
+            if (!sel.value) return alert('Выберите катушку!');
+            if (!w || w <= 0) return alert('Вес > 0!');
+            const item = stock.find(i => i.id === parseInt(sel.value));
+            if (!item) return alert('Не найдена!');
+            const actual = Math.min(w, item.weight);
+            const ppg = item.pricePerGram || item.price/item.initialWeight;
+            const cost = actual * ppg;
+            item.weight -= actual;
+            addHistory('expense', `➖ Списано ${actual.toFixed(1)}г ${item.brand} ${item.material} ${item.color} (${cost.toFixed(2)}₽)`, comment || 'Без комментария');
+            stock = stock.filter(i => i.weight > 0.01);
+            document.getElementById('expenseWeight').value = 50;
+            document.getElementById('expenseComment').value = '';
+            saveData();
+            renderAll();
+        };
+
+        window.quickExpense = function() {
+            document.getElementById('expenseComment').value = 'Быстрое списание';
+            expenseFilament();
+        };
+
+        window.deleteSpool = function(id) {
+            if (!confirm('Удалить катушку?')) return;
+            const item = stock.find(i => i.id === id);
+            if (item) {
+                addHistory('delete', `🗑 Удалена: ${item.brand} ${item.material} ${item.color} (${item.weight.toFixed(0)}г)`);
+                stock = stock.filter(i => i.id !== id);
+            }
+            saveData();
+            renderAll();
+        };
+
+        window.clearAll = function() {
+            if (!confirm('Удалить ВСЁ?')) return;
+            stock = [];
+            addHistory('delete', '🧹 Склад очищен');
+            saveData();
+            renderAll();
+        };
+
+        window.filterHistory = function(type) {
+            historyFilter = type;
+            renderHistory();
+        };
+
+        // Рендер
+        function renderAll() {
+            renderStock();
+            renderExpenseSelect();
+            renderHistory();
+            updateStats();
+        }
+
+        function renderStock() {
+            const container = document.getElementById('stockTable');
+            const filter = document.getElementById('materialFilter').value;
+
+            let filtered = stock;
+            if (filter !== 'all') {
+                filtered = stock.filter(item => {
+                    const m = item.material;
+                    if (filter === 'PLA') return m.includes('PLA');
+                    if (filter === 'PETG') return m.includes('PETG');
+                    if (filter === 'ABS') return m.includes('ABS') || m.includes('ASA');
+                    if (filter === 'TPU') return m.includes('TPU') || m.includes('TPE');
+                    if (filter === 'Engineering') return ['PA','PC','POM','PP'].some(x => m.includes(x));
+                    if (filter === 'Special') return ['PVA','HIPS'].some(x => m.includes(x));
+                    return true;
+                });
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align:center;padding:20px;color:var(--text-secondary);">📭 Склад пуст</p>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>Цвет</th><th>Бренд</th><th>Материал</th><th>Ø</th><th>Остаток</th><th>Заполнение</th><th>Цена/шт</th><th>Цена/г</th><th>Стоимость</th><th></th></tr></thead><tbody>';
+
+            filtered.forEach(item => {
+                const percent = Math.min(100, (item.weight / item.initialWeight) * 100);
+                const ppg = item.pricePerGram || item.price / item.initialWeight;
+                const remainingValue = ppg * item.weight;
+
+                html += '<tr>' +
+                    '<td><span class="color-dot" style="background:' + item.colorHex + '"></span>' + item.color + '</td>' +
+                    '<td><span class="badge badge-brand">' + item.brand + '</span></td>' +
+                    '<td><span class="badge badge-material">' + item.material + '</span></td>' +
+                    '<td>' + item.diameter + ' мм</td>' +
+                    '<td><strong>' + item.weight.toFixed(0) + ' г</strong></td>' +
+                    '<td><div class="progress-bar"><div class="progress-fill' + (item.weight < 100 ? ' low' : '') + '" style="width:' + percent + '%"></div></div><span style="font-size:0.7rem;">' + percent.toFixed(0) + '%</span></td>' +
+                    '<td>' + item.price.toFixed(2) + ' ₽</td>' +
+                    '<td>' + ppg.toFixed(2) + ' ₽/г</td>' +
+                    '<td><strong>' + remainingValue.toFixed(2) + ' ₽</strong></td>' +
+                    '<td><button class="btn-outline" style="padding:4px 8px;font-size:12px;" onclick="deleteSpool(' + item.id + ')">🗑</button></td>' +
+                    '</tr>';
+            });
+
+            html += '</tbody></table>';
+            html += '<div style="text-align:right;margin-top:16px;"><button class="btn-outline" onclick="clearAll()">🗑 Очистить всё</button></div>';
+            container.innerHTML = html;
+        }
+
+        function renderExpenseSelect() {
+            const select = document.getElementById('expenseSelect');
+            if (stock.length === 0) {
+                select.innerHTML = '<option value="">Нет катушек</option>';
+                return;
+            }
+            select.innerHTML = stock.map(item => {
+                const ppg = item.pricePerGram || item.price / item.initialWeight;
+                return '<option value="' + item.id + '">' + item.brand + ' - ' + item.material + ' ' + item.color + ' (' + item.weight.toFixed(0) + 'г, ' + ppg.toFixed(2) + '₽/г)</option>';
+            }).join('');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history');
+            let filtered = historyFilter === 'all' ? history : history.filter(e => e.type === historyFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-secondary);">История пуста</p>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(entry => {
+                let cls = 'history-item';
+                if (entry.type === 'expense') cls += ' expense';
+                if (entry.type === 'add') cls += ' add';
+
+                let html = '<div class="' + cls + '"><div class="history-time">🕐 ' + entry.time + '</div><div style="font-weight:600;">' + entry.message + '</div>';
+                if (entry.comment) html += '<div class="history-comment">💬 ' + entry.comment + '</div>';
+                html += '</div>';
+                return html;
+            }).join('');
+        }
+
+        // Синхронизация цен
+        document.getElementById('pricePerGram').addEventListener('input', function() {
+            const w = parseFloat(document.getElementById('weight').value) || 1;
+            document.getElementById('price').value = (parseFloat(this.value) * w).toFixed(2);
+        });
+        document.getElementById('price').addEventListener('input', function() {
+            const w = parseFloat(document.getElementById('weight').value) || 1;
+            document.getElementById('pricePerGram').value = (parseFloat(this.value) / w).toFixed(2);
+        });
+
+        // Старт
+        loadTheme();
+        loadData();
+        console.log('✅ Приложение готово!');
+    })();
+</script>
+
+</body></html>
